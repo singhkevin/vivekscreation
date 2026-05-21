@@ -65,14 +65,12 @@ export async function POST(request: Request) {
         replyTo: `"${name}" <${email}>`,
         to: 'viralinbound@gmail.com',
         subject: `New Lead: ${name}`,
-        text: `You have received a new lead from the contact form.
-
+        text: `
 Name: ${name}
 Email: ${email}
 Phone: ${phone}
 Company: ${companyName || 'N/A'}
 Category: ${category || 'N/A'}
-
 Message: ${message}
 `,
       };
