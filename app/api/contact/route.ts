@@ -64,7 +64,7 @@ export async function POST(request: Request) {
         from: `"Vivek's Creation" <${process.env.SMTP_USER}>`,
         replyTo: `"${name}" <${email}>`,
         to: 'vivek@vivekscreation.com',
-        subject: `New Lead: ${name} - Vivek's Creation`,
+        subject: `New Lead: ${name}`,
         text: `You have received a new lead from the contact form.
 
 Name: ${name}
@@ -73,8 +73,7 @@ Phone: ${phone}
 Company: ${companyName || 'N/A'}
 Category: ${category || 'N/A'}
 
-Message:
-${message}
+Message: ${message}
 `,
       };
 
