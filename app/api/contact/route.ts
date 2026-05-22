@@ -63,7 +63,7 @@ export async function POST(request: Request) {
       const mailOptions = {
         from: `"Vivek's Creation" <${process.env.SMTP_USER}>`,
         replyTo: `"${name}" <${email}>`,
-        to: 'viralinbound@gmail.com',
+        to: 'vivek@vivekscreation.com',
         subject: `New Lead: ${name}`,
         text: `
 Name: ${name}
