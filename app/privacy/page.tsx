@@ -37,6 +37,7 @@ export default function PrivacyPage() {
               </p>
               <ul className="mt-2 list-disc pl-6 space-y-1">
                 <li>Contact us via our inquiry form</li>
+                <li>Use the on-site product assistant and submit an enquiry from chat</li>
                 <li>Communicate with us by email or phone</li>
                 <li>Request quotes or place orders</li>
               </ul>

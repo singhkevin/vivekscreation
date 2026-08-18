@@ -9,46 +9,77 @@ import {
 } from 'react'
 import { EnquiryModal } from './enquiry-modal'
 
+export type EnquiryPrefill = {
+  category?: string
+  subcategory?: string
+  message?: string
+  name?: string
+  companyName?: string
+  leadSource?: string
+  conversationId?: string
+  conversationSummary?: string
+  productId?: string
+  productName?: string
+}
+
 type EnquiryContextValue = {
-  openEnquiryModal: (options?: {
-    category?: string
-    subcategory?: string
-  }) => void
+  openEnquiryModal: (options?: EnquiryPrefill) => void
 }
 
 const EnquiryModalContext = createContext<EnquiryContextValue | null>(null)
 
 export function EnquiryModalProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
-  const [initialCategory, setInitialCategory] = useState('')
-  const [initialMessage, setInitialMessage] = useState('')
+  const [prefill, setPrefill] = useState<EnquiryPrefill>({})
+  const [formKey, setFormKey] = useState(0)
 
-  const openEnquiryModal = useCallback(
-    (options?: { category?: string; subcategory?: string }) => {
-      if (options?.category) setInitialCategory(options.category)
-      else setInitialCategory('')
+  const openEnquiryModal = useCallback((options?: EnquiryPrefill) => {
+    const next: EnquiryPrefill = { ...(options ?? {}) }
+    if (!next.message) {
       if (options?.category && options?.subcategory) {
-        setInitialMessage(`Interested in: ${options.category} - ${options.subcategory}`)
-      } else if (options?.category) {
-        setInitialMessage(`Interested in: ${options.category}`)
-      } else {
-        setInitialMessage('')
+        next.message = `Interested in: ${options.category} - ${options.subcategory}`
+      } else if (options?.productName || options?.category) {
+        next.message = `I am interested in ${options.productName || options.category} and would like more information.`
       }
-      setIsOpen(true)
-    },
-    []
-  )
+    }
+    setPrefill(next)
+    setFormKey((key) => key + 1)
+    setIsOpen(true)
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('enquiry:started', {
+          detail: { leadSource: next.leadSource, productId: next.productId },
+        })
+      )
+    }
+  }, [])
 
   const closeModal = useCallback(() => setIsOpen(false), [])
+
+  const handleSuccess = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('enquiry:submitted', {
+          detail: {
+            leadSource: prefill.leadSource,
+            productId: prefill.productId,
+            conversationId: prefill.conversationId,
+          },
+        })
+      )
+    }
+    setIsOpen(false)
+  }, [prefill])
 
   return (
     <EnquiryModalContext.Provider value={{ openEnquiryModal }}>
       {children}
       <EnquiryModal
+        key={formKey}
         isOpen={isOpen}
         onClose={closeModal}
-        initialCategory={initialCategory || undefined}
-        initialMessage={initialMessage || undefined}
+        onSuccess={handleSuccess}
+        prefill={prefill}
       />
     </EnquiryModalContext.Provider>
   )

@@ -1,10 +1,27 @@
 import { NextResponse } from 'next/server'
 import nodemailer from 'nodemailer'
 
+const MAX_FIELD = 2000
+
+function asString(value: unknown, max = 200): string {
+  if (typeof value !== 'string') return ''
+  return value.replace(/\u0000/g, '').trim().slice(0, max)
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const { name, companyName, category, phone, email, message } = body
+    const name = asString(body.name, 120)
+    const companyName = asString(body.companyName, 160)
+    const category = asString(body.category, 120)
+    const phone = asString(body.phone, 40)
+    const email = asString(body.email, 160)
+    const message = asString(body.message, MAX_FIELD)
+    const leadSource = asString(body.leadSource, 40)
+    const conversationId = asString(body.conversationId, 80)
+    const conversationSummary = asString(body.conversationSummary, MAX_FIELD)
+    const productId = asString(body.productId, 80)
+    const productName = asString(body.productName, 160)
 
     if (!name || !phone || !email || !message) {
       return NextResponse.json(
@@ -12,6 +29,9 @@ export async function POST(request: Request) {
         { status: 400 }
       )
     }
+
+    const isChatbotLead = leadSource === 'ai_chatbot'
+    const formName = isChatbotLead ? 'AI Chatbot' : 'Inquiry Form'
 
     // 1. Google Sheets Promise
     const googleSheetPromise = (async () => {
@@ -23,13 +43,18 @@ export async function POST(request: Request) {
       const payload = {
         name,
         company: companyName || '',
-        requirement: category || '',
+        requirement: category || productName || '',
         phone,
         email,
         message,
-        formName: "Inquiry Form",
+        formName,
         sourceWebsite: "Vivek's Creation",
-        pageUrl: request.headers.get('referer') || "Contact Page"
+        pageUrl: request.headers.get('referer') || 'Contact Page',
+        leadSource: leadSource || 'website_form',
+        conversationId,
+        conversationSummary,
+        productId,
+        productName,
       }
 
       const response = await fetch(scriptUrl, {
@@ -64,14 +89,21 @@ export async function POST(request: Request) {
         from: `"Vivek's Creation" <${process.env.SMTP_USER}>`,
         replyTo: `"${name}" <${email}>`,
         to: 'vivek@vivekscreation.com',
-        subject: `New Lead: ${name}`,
+        subject: isChatbotLead ? `New Chatbot Lead: ${name}` : `New Lead: ${name}`,
         text: `
 Name: ${name}
 Email: ${email}
 Phone: ${phone}
 Company: ${companyName || 'N/A'}
 Category: ${category || 'N/A'}
+Product: ${productName || 'N/A'}
+Product ID: ${productId || 'N/A'}
+Lead source: ${leadSource || 'website_form'}
+Conversation ID: ${conversationId || 'N/A'}
 Message: ${message}
+
+Conversation summary:
+${conversationSummary || 'N/A'}
 `,
       };
 

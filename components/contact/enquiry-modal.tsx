@@ -3,19 +3,20 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { InquiryForm } from './inquiry-form'
+import type { EnquiryPrefill } from './enquiry-modal-context'
 
 type EnquiryModalProps = {
   isOpen: boolean
   onClose: () => void
-  initialCategory?: string
-  initialMessage?: string
+  onSuccess?: () => void
+  prefill?: EnquiryPrefill
 }
 
 export function EnquiryModal({
   isOpen,
   onClose,
-  initialCategory,
-  initialMessage,
+  onSuccess,
+  prefill,
 }: EnquiryModalProps) {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -35,7 +36,7 @@ export function EnquiryModal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="enquiry-modal-title"
@@ -80,11 +81,22 @@ export function EnquiryModal({
         </div>
         <p className="mb-5 text-sm text-slate-600">
           Tell us about your requirements and we will get back soon.
+          {prefill?.leadSource === 'ai_chatbot'
+            ? ' Submitting this form sends an enquiry to our team.'
+            : ''}
         </p>
         <InquiryForm
-          initialCategory={initialCategory}
-          initialMessage={initialMessage}
-          onSuccess={onClose}
+          idPrefix="modal-"
+          initialCategory={prefill?.category}
+          initialMessage={prefill?.message}
+          initialName={prefill?.name}
+          initialCompanyName={prefill?.companyName}
+          leadSource={prefill?.leadSource}
+          conversationId={prefill?.conversationId}
+          conversationSummary={prefill?.conversationSummary}
+          productId={prefill?.productId}
+          productName={prefill?.productName}
+          onSuccess={onSuccess ?? onClose}
         />
       </div>
     </div>

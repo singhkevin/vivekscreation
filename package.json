@@ -9,12 +9,16 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@ai-sdk/openai": "^4.0.42",
+    "@ai-sdk/react": "^4.0.69",
+    "ai": "^7.0.66",
     "lucide-react": "^0.460.0",
     "next": "14.2.35",
     "nodemailer": "^8.0.7",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "resend": "^6.9.4"
+    "resend": "^6.9.4",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/node": "^20",

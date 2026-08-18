@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { EnquiryModalProvider } from '@/components/contact/enquiry-modal-context'
 import { ProductSubcategoryCard } from '@/components/products/product-subcategory-card'
 import { ProductsCustomizationCta } from '@/components/products/customization-cta'
 import {
@@ -37,8 +36,7 @@ export default async function ProductCategoryPage({ params }: Props) {
   const groups = getSubcategoryGroups(category)
 
   return (
-    <EnquiryModalProvider>
-      <section className="bg-beige px-4 py-16 sm:py-20">
+    <section className="bg-beige px-4 py-16 sm:py-20">
         <div className="mx-auto max-w-content">
           <Link
             href="/products"
@@ -95,6 +93,5 @@ export default async function ProductCategoryPage({ params }: Props) {
           <ProductsCustomizationCta />
         </div>
       </section>
-    </EnquiryModalProvider>
   )
 }

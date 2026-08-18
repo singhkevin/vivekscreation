@@ -9,18 +9,34 @@ type FormStatus = 'idle' | 'submitting' | 'success' | 'error'
 type InquiryFormProps = {
   initialCategory?: string
   initialMessage?: string
+  initialName?: string
+  initialCompanyName?: string
+  leadSource?: string
+  conversationId?: string
+  conversationSummary?: string
+  productId?: string
+  productName?: string
+  idPrefix?: string
   onSuccess?: () => void
 }
 
 export function InquiryForm({
   initialCategory = '',
   initialMessage = '',
+  initialName = '',
+  initialCompanyName = '',
+  leadSource,
+  conversationId,
+  conversationSummary,
+  productId,
+  productName,
+  idPrefix = '',
   onSuccess,
 }: InquiryFormProps = {}) {
   const [status, setStatus] = useState<FormStatus>('idle')
   const [formData, setFormData] = useState({
-    name: '',
-    companyName: '',
+    name: initialName,
+    companyName: initialCompanyName,
     category: initialCategory,
     phone: '',
     email: '',
@@ -42,7 +58,14 @@ export function InquiryForm({
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          leadSource,
+          conversationId,
+          conversationSummary,
+          productId,
+          productName,
+        }),
       })
 
       if (!res.ok) throw new Error('Failed to submit')
@@ -75,11 +98,11 @@ export function InquiryForm({
       aria-label="Send inquiry"
     >
       <div>
-        <label htmlFor="name" className="block text-sm font-medium text-charcoal">
+        <label htmlFor={`${idPrefix}name`} className="block text-sm font-medium text-charcoal">
           Name <span className="text-red-500">*</span>
         </label>
         <input
-          id="name"
+          id={`${idPrefix}name`}
           name="name"
           type="text"
           required
@@ -91,13 +114,13 @@ export function InquiryForm({
       </div>
       <div>
         <label
-          htmlFor="companyName"
+          htmlFor={`${idPrefix}companyName`}
           className="block text-sm font-medium text-charcoal"
         >
           Company Name
         </label>
         <input
-          id="companyName"
+          id={`${idPrefix}companyName`}
           name="companyName"
           type="text"
           value={formData.companyName}
@@ -108,13 +131,13 @@ export function InquiryForm({
       </div>
       <div>
         <label
-          htmlFor="category"
+          htmlFor={`${idPrefix}category`}
           className="block text-sm font-medium text-charcoal"
         >
           Category
         </label>
         <select
-          id="category"
+          id={`${idPrefix}category`}
           name="category"
           value={formData.category}
           onChange={handleChange}
@@ -130,13 +153,13 @@ export function InquiryForm({
       </div>
       <div>
         <label
-          htmlFor="phone"
+          htmlFor={`${idPrefix}phone`}
           className="block text-sm font-medium text-charcoal"
         >
           Phone <span className="text-red-500">*</span>
         </label>
         <input
-          id="phone"
+          id={`${idPrefix}phone`}
           name="phone"
           type="tel"
           required
@@ -148,13 +171,13 @@ export function InquiryForm({
       </div>
       <div>
         <label
-          htmlFor="email"
+          htmlFor={`${idPrefix}email`}
           className="block text-sm font-medium text-charcoal"
         >
           Email <span className="text-red-500">*</span>
         </label>
         <input
-          id="email"
+          id={`${idPrefix}email`}
           name="email"
           type="email"
           required
@@ -166,13 +189,13 @@ export function InquiryForm({
       </div>
       <div>
         <label
-          htmlFor="message"
+          htmlFor={`${idPrefix}message`}
           className="block text-sm font-medium text-charcoal"
         >
           Message <span className="text-red-500">*</span>
         </label>
         <textarea
-          id="message"
+          id={`${idPrefix}message`}
           name="message"
           required
           rows={4}

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import './globals.css'
 import { HeaderServer } from '@/components/layout/header-server'
 import { Footer } from '@/components/layout/footer'
+import { AppProviders } from '@/components/app-providers'
 
 export const metadata: Metadata = {
   title: {
@@ -53,9 +54,11 @@ export default function RootLayout({
         ` }} />
       </head>
       <body style={{ margin: 0, minHeight: '100vh', display: 'flex', flexDirection: 'column' }} suppressHydrationWarning>
-        <HeaderServer />
-        <main style={{ flex: '1 1 auto' }}>{children}</main>
-        <Footer />
+        <AppProviders>
+          <HeaderServer />
+          <main style={{ flex: '1 1 auto' }}>{children}</main>
+          <Footer />
+        </AppProviders>
       </body>
     </html>
   )

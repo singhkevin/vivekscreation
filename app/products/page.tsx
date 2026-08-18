@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { EnquiryModalProvider } from '@/components/contact/enquiry-modal-context'
 import { ProductsCustomizationCta } from '@/components/products/customization-cta'
 import { PRODUCT_CATEGORIES } from '@/lib/products-data'
 
@@ -13,8 +12,7 @@ export const metadata: Metadata = {
 
 export default function ProductsPage() {
   return (
-    <EnquiryModalProvider>
-      <section className="bg-beige px-4 py-16 sm:py-20">
+    <section className="bg-beige px-4 py-16 sm:py-20">
         <div className="mx-auto max-w-content">
           <h1 className="font-display text-3xl font-semibold text-charcoal sm:text-4xl">
             Product Catalogue
@@ -64,6 +62,5 @@ export default function ProductsPage() {
           <ProductsCustomizationCta />
         </div>
       </section>
-    </EnquiryModalProvider>
   )
 }
