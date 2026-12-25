@@ -34,3 +34,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# sized images, rebuilt by scripts/build-images.mjs
+/public/_img/

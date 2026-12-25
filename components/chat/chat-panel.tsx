@@ -14,6 +14,7 @@ import {
 } from 'react'
 import { useEnquiryModal } from '@/components/contact/enquiry-modal-context'
 import type { ChatAction, ChatUiPayload, ProductCardData } from '@/lib/chat/types'
+import { planReply } from '@/lib/chat/plan-reply'
 import { trackChatEvent } from './analytics'
 import { ChatProductCard } from './product-card'
 
@@ -88,15 +89,23 @@ export function ChatPanel({ conversationId, onClose }: ChatPanelProps) {
     () =>
       new DefaultChatTransport<ChatUiMessage>({
         api: '/api/chat',
-        prepareSendMessagesRequest: ({ messages, id }) => ({
-          body: {
-            id,
-            messages,
-            conversationId,
-            currentProductId: currentProductIdRef.current,
-            lastShownProductIds: lastShownProductIds(messages),
-          },
-        }),
+        // Products are looked up here in the browser; /api/chat only adds the answer text.
+        prepareSendMessagesRequest: ({ messages }) => {
+          const lastUser = [...messages].reverse().find((message) => message.role === 'user')
+          return {
+            body: {
+              conversationId,
+              messages: messages
+                .map((message) => ({ role: message.role, text: textFromMessage(message) }))
+                .filter((message) => message.text)
+                .slice(-24),
+              ...planReply(lastUser ? textFromMessage(lastUser) : '', {
+                currentProductId: currentProductIdRef.current,
+                lastShownProductIds: lastShownProductIds(messages),
+              }),
+            },
+          }
+        },
       }),
     [conversationId]
   )
